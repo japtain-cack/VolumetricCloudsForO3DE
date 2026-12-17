@@ -78,8 +78,13 @@ namespace VolumetricClouds
 
     void VolumetricCloudsSystemComponent::Activate()
     {
+        m_initialized = false;
         auto* passSystem = AZ::RPI::PassSystemInterface::Get();
-        AZ_Assert(passSystem, "Cannot get the pass system.");
+        if (!passSystem)
+        {
+            AZ_Warning("VolumetricClouds", false, "Pass system unavailable; VolumetricClouds disabled on this instance.");
+            return;
+        }
 
         // PassFactory has no remove API in 26.10. A second Activate (editor reload of the
         // system component) must not assert on a creator that is already registered.
@@ -105,12 +110,17 @@ namespace VolumetricClouds
             factory->RegisterFeatureProcessor<CloudTexturesDebugViewerFeatureProcessor>();
             factory->RegisterFeatureProcessor<CloudscapeFeatureProcessor>();
         }
+        m_initialized = true;
     }
 
     void VolumetricCloudsSystemComponent::LoadPassTemplateMappings()
     {
         auto* passSystem = AZ::RPI::PassSystemInterface::Get();
-        AZ_Assert(passSystem, "Cannot get the pass system.");
+        if (!passSystem)
+        {
+            AZ_Warning("VolumetricClouds", false, "Pass system unavailable; cloud pass templates not loaded.");
+            return;
+        }
 
         const char* passTemplatesFile = "Passes/VolumetricCloudsPassTemplates.azasset";
         passSystem->LoadPassTemplateMappings(passTemplatesFile);
@@ -118,6 +128,10 @@ namespace VolumetricClouds
 
     void VolumetricCloudsSystemComponent::Deactivate()
     {
+        if (!m_initialized)
+        {
+            return;
+        }
         m_loadTemplatesHandler.Disconnect();
         if (auto* factory = AZ::RPI::FeatureProcessorFactory::Get())
         {
@@ -125,6 +139,7 @@ namespace VolumetricClouds
             factory->UnregisterFeatureProcessor<CloudTexturesDebugViewerFeatureProcessor>();
             factory->UnregisterFeatureProcessor<CloudTexturesComputeFeatureProcessor>();
         }
+        m_initialized = false;
     }
 
 

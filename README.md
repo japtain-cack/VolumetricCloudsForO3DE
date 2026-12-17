@@ -42,7 +42,9 @@ so coverage, height, and density values are not gamma-decoded.
   structural placement/quality changes reset history; continuous weather, wind, fade, and lighting
   changes converge through reprojection.
 - Wind advection uses an accumulated, pause- and time-scale-aware displacement supplied by the CPU
-  instead of raw scene time. Public `VolumetricCloudsRequestBus` methods expose the simulation clock
+  instead of raw scene time. The accumulated advection keeps the upstream small upward bias
+  (`+0.1` Z, scaled by wind speed), so clouds drift slightly upward while they advect; this is
+  inherited visual behavior, not a weather simulation input. Public `VolumetricCloudsRequestBus` methods expose the simulation clock
   (`GetCloudSimulationTimeSeconds`, `GetCloudTimeScale`, `SetCloudTimeScale`, `IsCloudPaused`,
   `SetCloudPaused`, `SetCloudSimulationTimeSeconds`) so a weather adapter can mirror the
   authoritative simulation clock. `SetCloudSimulationTimeSeconds` re-derives wind displacement

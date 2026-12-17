@@ -92,6 +92,12 @@ class WeatherReadinessTests(unittest.TestCase):
         ):
             self.assertIn(structural, body)
 
+    def test_wind_advection_keeps_documented_upward_bias(self):
+        controller = (GEM / "Code/Source/Clients/Components/CloudscapeComponentController.cpp").read_text()
+        body = function_body(controller, "AZ::Vector3 GetCloudWindAdvectionKmPerSec(")
+        self.assertIn("AZ::Vector3(0.0f, 0.0f, 0.1f)", body)
+        self.assertIn("windSpeed", body)
+
     def test_simulation_clock_anchor_rederives_wind_offset(self):
         controller = (GEM / "Code/Source/Clients/Components/CloudscapeComponentController.cpp").read_text()
         body = function_body(controller, "void CloudscapeComponentController::SetCloudSimulationTimeSeconds(")
