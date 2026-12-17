@@ -41,6 +41,7 @@ namespace VolumetricClouds
 
         //! Used for loading the pass templates of the volumetric clouds gem.
         AZ::RPI::PassSystemInterface::OnReadyLoadTemplatesEvent::Handler m_loadTemplatesHandler;
+        bool m_initialized = false;
     };
 
 } // namespace VolumetricClouds
