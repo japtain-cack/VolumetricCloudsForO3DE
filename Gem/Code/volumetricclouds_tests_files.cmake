@@ -6,4 +6,5 @@
 
 set(FILES
     Tests/Clients/VolumetricCloudsTest.cpp
+    Tests/Clients/test_render_pass_order.cpp
 )

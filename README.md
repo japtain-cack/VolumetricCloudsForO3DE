@@ -10,10 +10,10 @@ textures, a weather map, and a Directional Light acting as the Sun.
 - **Cloudscape** — enables the cloud render pass and configures the cloud layer, weather, lighting, and quality.
 
 The cloudscape assumes one active `Cloudscape` component per level; a second one stays inactive.
-It inserts passes after the depth prepass and after motion vectors. The cloud raster pass is
-placed after `CelestialCycleNightPass` when that pass exists, otherwise immediately before
-`GodRaysPass` or `TransparentPass`, so the order is night sky, clouds, god rays, then
-transparent objects. The pipeline must contain `DepthPrePass`, `MotionVectorPass`, and `TransparentPass`.
+It inserts passes after the depth prepass and after motion vectors. The cloud raster pass
+uses the shared weather pass order: after surface weather and the night sky, and before
+god rays, precipitation, hazards, fog, and transparent geometry. The pipeline must contain
+`DepthPrePass`, `MotionVectorPass`, and `TransparentPass`.
 
 ## Quick setup
 

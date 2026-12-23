@@ -27,6 +27,7 @@
 
 #include <Renderer/Passes/CloudscapeComputePass.h>
 #include <Renderer/Passes/CloudscapeRasterPass.h>
+#include <VolumetricClouds/RenderPassOrder.h>
 // #include <Renderer/Passes/DepthBufferCopyPass.h>
 #include "CloudscapeFeatureProcessor.h"
 
@@ -248,21 +249,21 @@ namespace VolumetricClouds
         }
 
 
-        // Night sky, then clouds, then god rays, then transparent geometry.
-        // CelestialCycle and GodRays are optional; pick the anchor that already exists.
-        const char* rasterAnchor = "TransparentPass";
-        bool rasterBeforeAnchor = true;
-        if (renderPipeline->FindFirstPass(AZ::Name("CelestialCycleNightPass")))
-        {
-            rasterAnchor = "CelestialCycleNightPass";
-            rasterBeforeAnchor = false;
-        }
-        else if (renderPipeline->FindFirstPass(AZ::Name("GodRaysPass")))
-        {
-            rasterAnchor = "GodRaysPass";
-            rasterBeforeAnchor = true;
-        }
-        AddPassRequestToRenderPipeline(renderPipeline, "Passes/CloudscapeRasterPassRequest.azasset", rasterAnchor, rasterBeforeAnchor);
+        // After surface weather and the night sky, before god rays, precipitation,
+        // hazards, fog, and transparent geometry. Local copy of the shared
+        // RenderPassOrder convention; do not special-case only night and god rays.
+        constexpr RenderPassSlot ownedSlots[] = { RenderPassSlot::Clouds };
+        const RenderPassInsertion insertion = ResolveRenderPassInsertion(
+            ownedSlots, AZ_ARRAY_SIZE(ownedSlots),
+            [renderPipeline](const char* name)
+            {
+                return renderPipeline->FindFirstPass(AZ::Name(name)) != nullptr;
+            });
+        AddPassRequestToRenderPipeline(
+            renderPipeline,
+            "Passes/CloudscapeRasterPassRequest.azasset",
+            RenderPassSlotName(insertion.m_anchor),
+            insertion.m_mode == RenderPassInsertion::Mode::Before);
         // Hold a reference to the render pass
         {
             const auto passName = AZ::Name("CloudscapeRasterPass");
